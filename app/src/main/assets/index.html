@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111827"><title>متن‌خوان فارسی</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#f8fafc;font-family:Tahoma,Arial,sans-serif;padding:22px;line-height:1.8}.wrap{max-width:680px;margin:auto}.panel{background:#172235;border:1px solid #334155;border-radius:20px;padding:20px;box-shadow:0 12px 35px #0004}h1{font-size:25px;margin:0 0 5px}p{color:#bdc9d8;margin:0 0 18px}textarea{width:100%;min-height:180px;background:#0d1728;color:white;border:1px solid #475569;border-radius:12px;padding:14px;font:18px Tahoma;resize:vertical}label{display:block;margin:16px 0 7px;font-weight:bold}.voices{display:grid;grid-template-columns:1fr 1fr;gap:10px}.voice{padding:12px;border:1px solid #64748b;border-radius:12px;background:#22334b;color:white;font-size:16px}.voice.active{border:2px solid #38bdf8;background:#164e63}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}button{border:0;border-radius:12px;padding:12px 20px;font-size:16px;font-weight:bold;background:#0ea5e9;color:#062033}button.secondary{background:#334155;color:white}#status{margin-top:14px;color:#cbd5e1;font-size:14px}.hint{font-size:13px;margin-top:14px;color:#aab8ca}
+</style></head><body><main class="wrap"><section class="panel"><h1>🔊 متن‌خوان فارسی</h1><p>متن فارسی را بنویس و یکی از صداهای موجود گوشی را انتخاب کن.</p>
+<label for="txt">متن موردنظر</label><textarea id="txt" placeholder="متن فارسی را اینجا بنویس..."></textarea>
+<label>انتخاب صدا</label><div class="voices"><button class="voice active" id="male" onclick="choose('male')">👨 صدای مرد</button><button class="voice" id="female" onclick="choose('female')">👩 صدای زن</button></div>
+<div class="actions"><button onclick="speakText()">▶ خواندن متن</button><button class="secondary" onclick="stopText()">■ توقف</button></div>
+<div id="status">در حال بررسی صداهای فارسی گوشی…</div>
+<div class="hint">برای داشتن صدای مرد و زن واقعی، موتور گفتار گوشی باید هر دو صدای فارسی را ارائه کند. اگر یکی موجود نباشد، باید صدای فارسی دیگری در تنظیمات موتور گفتار نصب شود.</div>
+</section></main>
+<script>
+let voices=[], selected='male';
+function choose(g){selected=g;document.getElementById('male').classList.toggle('active',g==='male');document.getElementById('female').classList.toggle('active',g==='female');}
+function loadVoices(){voices=window.AndroidTTS?JSON.parse(AndroidTTS.getVoices()):[];const fa=voices.filter(v=>(v.locale||'').toLowerCase().startsWith('fa'));const m=fa.filter(v=>/male|man|مرد/i.test(v.name));const f=fa.filter(v=>/female|woman|زن/i.test(v.name));document.getElementById('status').textContent=fa.length?'صداهای فارسی شناسایی‌شده: '+fa.length+' — مرد: '+m.length+'، زن: '+f.length:'صدای فارسی در موتور گفتار گوشی پیدا نشد. از تنظیمات گوشی یک موتور فارسی نصب یا فعال کن.';}
+function speakText(){const t=document.getElementById('txt').value.trim();if(!t){document.getElementById('status').textContent='اول متن را وارد کن.';return;}if(!window.AndroidTTS){document.getElementById('status').textContent='موتور گفتار در دسترس نیست.';return;}const fa=voices.filter(v=>(v.locale||'').toLowerCase().startsWith('fa'));const preferred=fa.filter(v=>selected==='male'?/male|man|مرد/i.test(v.name):/female|woman|زن/i.test(v.name));const pick=preferred[0]||fa[0];if(!pick){document.getElementById('status').textContent='صدای فارسی نصب‌شده‌ای پیدا نشد.';return;}AndroidTTS.speak(t,pick.name);document.getElementById('status').textContent='در حال خواندن با صدای '+(selected==='male'?'مرد':'زن')+'؛ صدای واقعی به موتور نصب‌شده بستگی دارد.';}
+function stopText(){if(window.AndroidTTS)AndroidTTS.stop();document.getElementById('status').textContent='خواندن متوقف شد.';}
+window.onload=()=>{loadVoices();setTimeout(loadVoices,1200);}
+</script></body></html>
